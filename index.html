@@ -1,0 +1,460 @@
+আমি একটি responsive wallpaper gallery বানালাম। এটি মোবাইল ও ডেস্কটপ—দুই ধরনের ওয়ালপেপার দেখাবে, category filter, preview modal এবং download button থাকবে। নিচের কোডটি index.html নামে সেভ করে ব্রাউজারে খুলুন।
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wallify — Wallpapers</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #0b1020;
+      color: #ffffff;
+    }
+
+    header {
+      padding: 20px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #111936;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: bold;
+      color: #8b5cf6;
+    }
+
+    nav button {
+      border: none;
+      padding: 10px 16px;
+      margin-left: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      background: transparent;
+      color: white;
+      font-size: 15px;
+    }
+
+    nav button.active,
+    nav button:hover {
+      background: #8b5cf6;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 70px 20px 35px;
+      background: linear-gradient(135deg, #151b3d, #28124d);
+    }
+
+    .hero h1 {
+      font-size: 42px;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: #c7c9d9;
+      font-size: 17px;
+    }
+
+    .filters {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 28px 20px;
+    }
+
+    .filters button {
+      border: 1px solid #8b5cf6;
+      color: white;
+      background: transparent;
+      padding: 9px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .filters button:hover,
+    .filters button.active {
+      background: #8b5cf6;
+    }
+
+    .gallery {
+      width: 86%;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 22px;
+      padding-bottom: 50px;
+    }
+
+    .wallpaper-card {
+      background: #151b32;
+      border-radius: 14px;
+      overflow: hidden;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .wallpaper-card:hover {
+      transform: translateY(-7px);
+      box-shadow: 0 10px 25px rgba(139, 92, 246, 0.35);
+    }
+
+    .wallpaper {
+      height: 270px;
+      display: flex;
+      align-items: end;
+      padding: 15px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .desktop {
+      height: 190px;
+    }
+
+    .purple {
+      background: linear-gradient(135deg, #8b5cf6, #312e81, #0f172a);
+    }
+
+    .sunset {
+      background: linear-gradient(135deg, #ff512f, #f09819, #6a11cb);
+    }
+
+    .ocean {
+      background: linear-gradient(135deg, #00c6ff, #0072ff, #001f3f);
+    }
+
+    .forest {
+      background: linear-gradient(135deg, #134e5e, #71b280, #0f2c1c);
+    }
+
+    .pink {
+      background: linear-gradient(135deg, #ff758c, #ff7eb3, #6a11cb);
+    }
+
+    .night {
+      background: linear-gradient(135deg, #000428, #004e92, #1d2671);
+    }
+
+    .card-info {
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-info span {
+      color: #b9bdd2;
+      font-size: 14px;
+    }
+
+    .download-btn {
+      background: #8b5cf6;
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .download-btn:hover {
+      background: #7444dd;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 30;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      width: min(850px, 95%);
+      background: #151b32;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .preview {
+      height: 430px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .close-btn {
+      float: right;
+      cursor: pointer;
+      font-size: 28px;
+      color: #ffffff;
+    }
+
+    footer {
+      text-align: center;
+      background: #111936;
+      padding: 22px;
+      color: #b9bdd2;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 15px 5%;
+      }
+
+      .logo {
+        font-size: 20px;
+      }
+
+      nav button {
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+
+      .hero h1 {
+        font-size: 30px;
+      }
+
+      .gallery {
+        width: 92%;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .wallpaper {
+        height: 220px;
+        font-size: 15px;
+      }
+
+      .desktop {
+        height: 130px;
+      }
+
+      .card-info {
+        display: block;
+      }
+
+      .download-btn {
+        margin-top: 10px;
+        width: 100%;
+      }
+
+      .preview {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">Wallify</div>
+
+    <nav>
+      <button class="active" onclick="showWallpapers('all', this)">সব</button>
+      <button onclick="showWallpapers('mobile', this)">মোবাইল</button>
+      <button onclick="showWallpapers('desktop', this)">ডেস্কটপ</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>আপনার স্ক্রিনকে সুন্দর করুন</h1>
+    <p>মোবাইল ও ডেস্কটপের জন্য সুন্দর ওয়ালপেপার সংগ্রহ করুন</p>
+  </section>
+
+  <section class="filters">
+    <button class="active" onclick="filterCategory('all', this)">সব</button>
+    <button onclick="filterCategory('nature', this)">Nature</button>
+    <button onclick="filterCategory('abstract', this)">Abstract</button>
+    <button onclick="filterCategory('dark', this)">Dark</button>
+  </section>
+
+  <main class="gallery" id="gallery">
+    <div class="wallpaper-card mobile abstract">
+      <div class="wallpaper purple" onclick="openPreview('Purple Dream', 'purple')">
+        Purple Dream
+      </div>
+      <div class="card-info">
+        <span>Mobile • Abstract</span>
+        <button class="download-btn" onclick="downloadWallpaper('Purple Dream', 'purple')">Download</button>
+      </div>
+    </div>
+
+    <div class="wallpaper-card mobile nature">
+      <div class="wallpaper sunset" onclick="openPreview('Sunset Glow', 'sunset')">
+        Sunset Glow
+      </div>
+      <div class="card-info">
+        <span>Mobile • Nature</span>
+        <button class="download-btn" onclick="downloadWallpaper('Sunset Glow', 'sunset')">Download</button>
+      </div>
+    </div>
+
+    <div class="wallpaper-card desktop nature">
+      <div class="wallpaper desktop ocean" onclick="openPreview('Ocean Blue', 'ocean')">
+        Ocean Blue
+      </div>
+      <div class="card-info">
+        <span>Desktop • Nature</span>
+        <button class="download-btn" onclick="downloadWallpaper('Ocean Blue', 'ocean')">Download</button>
+      </div>
+    </div>
+
+    <div class="wallpaper-card desktop nature">
+      <div class="wallpaper desktop forest" onclick="openPreview('Green Forest', 'forest')">
+        Green Forest
+      </div>
+      <div class="card-info">
+        <span>Desktop • Nature</span>
+        <button class="download-btn" onclick="downloadWallpaper('Green Forest', 'forest')">Download</button>
+      </div>
+    </div>
+
+    <div class="wallpaper-card mobile abstract">
+      <div class="wallpaper pink" onclick="openPreview('Pink Wave', 'pink')">
+        Pink Wave
+      </div>
+      <div class="card-info">
+        <span>Mobile • Abstract</span>
+        <button class="download-btn" onclick="downloadWallpaper('Pink Wave', 'pink')">Download</button>
+      </div>
+    </div>
+
+    <div class="wallpaper-card desktop dark">
+      <div class="wallpaper desktop night" onclick="openPreview('Night Sky', 'night')">
+        Night Sky
+      </div>
+      <div class="card-info">
+        <span>Desktop • Dark</span>
+        <button class="download-btn" onclick="downloadWallpaper('Night Sky', 'night')">Download</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closePreview()">&times;</span>
+      <div id="previewBox" class="preview"></div>
+      <button id="modalDownload" class="download-btn">Download Wallpaper</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 Wallify — Mobile & Desktop Wallpapers</p>
+  </footer>
+
+  <script>
+    function showWallpapers(type, button) {
+      document.querySelectorAll("nav button").forEach(btn => btn.classList.remove("active"));
+      button.classList.add("active");
+
+      document.querySelectorAll(".wallpaper-card").forEach(card => {
+        if (type === "all" || card.classList.contains(type)) {
+          card.style.display = "block";
+        } else {
+          card.style.display = "none";
+        }
+      });
+    }
+
+    function filterCategory(category, button) {
+      document.querySelectorAll(".filters button").forEach(btn => btn.classList.remove("active"));
+      button.classList.add("active");
+
+      document.querySelectorAll(".wallpaper-card").forEach(card => {
+        if (category === "all" || card.classList.contains(category)) {
+          card.style.display = "block";
+        } else {
+          card.style.display = "none";
+        }
+      });
+    }
+
+    function openPreview(title, colorClass) {
+      const modal = document.getElementById("modal");
+      const preview = document.getElementById("previewBox");
+
+      preview.className = "preview " + colorClass;
+      preview.textContent = title;
+
+      document.getElementById("modalDownload").onclick = function () {
+        downloadWallpaper(title, colorClass);
+      };
+
+      modal.style.display = "flex";
+    }
+
+    function closePreview() {
+      document.getElementById("modal").style.display = "none";
+    }
+
+    function downloadWallpaper(title, colorClass) {
+      const colors = {
+        purple: ["#8b5cf6", "#312e81", "#0f172a"],
+        sunset: ["#ff512f", "#f09819", "#6a11cb"],
+        ocean: ["#00c6ff", "#0072ff", "#001f3f"],
+        forest: ["#134e5e", "#71b280", "#0f2c1c"],
+        pink: ["#ff758c", "#ff7eb3", "#6a11cb"],
+        night: ["#000428", "#004e92", "#1d2671"]
+      };
+
+      const selected = colors[colorClass];
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${selected[0]}" />
+              <stop offset="50%" stop-color="${selected[1]}" />
+              <stop offset="100%" stop-color="${selected[2]}" />
+            </linearGradient>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#bg)" />
+          <text x="50%" y="50%" text-anchor="middle" fill="white"
+            font-family="Arial" font-size="80" font-weight="bold">
+            ${title}
+          </text>
+        </svg>
+      `;
+
+      const blob = new Blob([svg], { type: "image/svg+xml" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = title.replaceAll(" ", "-") + ".svg";
+      link.click();
+
+      URL.revokeObjectURL(url);
+    }
+
+    window.onclick = function (event) {
+      const modal = document.getElementById("modal");
+      if (event.target === modal) {
+        closePreview();
+      }
+    };
+  </script>
+</body>
+</html>
